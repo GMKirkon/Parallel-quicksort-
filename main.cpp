@@ -140,6 +140,31 @@ template<class T>
 static size_t seq_partition_impl(T *lo, T *hi) {
     T pivot = *(hi - 1);
     T *i = lo;
+    std::vector<T> copy_helper(hi - lo);
+    int cnt_less_equal = 0;
+    for (T *j = lo; j < hi - 1; ++j) {
+        if (*j <= pivot) {
+            ++cnt_less_equal;
+        }
+    }
+    int lptr = 0;
+    int rptr = cnt_less_equal + 1;
+    for (T* j = lo; j < hi - 1; ++j) {
+        if (*j <= pivot) {
+            copy_helper[lptr++] = *j;
+        } else {
+            copy_helper[rptr++] = *j;
+        }
+    }
+    copy_helper[lptr] = pivot;
+    std::copy(copy_helper.begin(), copy_helper.end(), lo);
+
+    //impl above is significantly better than below:
+    //btw, current naive impl is 5s vs 7s for std::sort.
+    //this naive partition is significantly better than std::partition.
+    /*
+    T pivot = *(hi - 1);
+    T *i = lo;
     for (T *j = lo; j < hi - 1; ++j) {
         if (*j <= pivot) {
             std::swap(*i, *j);
@@ -148,6 +173,8 @@ static size_t seq_partition_impl(T *lo, T *hi) {
     }
     std::swap(*i, *(hi - 1));
     return static_cast<size_t>(i - lo);
+    */
+    return lptr;
 }
 
 template<class T, pivot_policy PV>
